@@ -65,7 +65,6 @@ function DayOfPage() {
             className="day-of-image day-of-image--markl"
             src={marklBreakfast}
             alt="Markl enjoying breakfast in Howl's Moving Castle."
-
             title="Markl enjoying breakfast in Howl's Moving Castle."
           />
 
@@ -159,7 +158,6 @@ function DayOfPage() {
           className="day-of-image day-of-image--howl"
           src={howlBreakfast}
           alt="Breakfast, cooked over a hot open fire demon"
-
           title="Breakfast, cooked over a hot open fire demon"
         />
           <p>
@@ -170,45 +168,65 @@ function DayOfPage() {
       </ContentSection>
 
       <ContentSection labelledBy="gift-policy-heading">
-  <h2 id="gift-policy-heading">Gift Policy</h2>
+        <h2 id="gift-policy-heading">Gift Policy</h2>
 
-  <div className="prose-width">
-    <p>
-      Because we have plenty of stuff and not so much an abundance of space, we've decided against using a traditional wedding registry. If you would like
-      to give us a gift, we would be delighted by something thoughtful and handcrafted.
-      <br />
-      …Or perhaps you'd like to help us put a little aside for the
-      adventures and plans ahead of us?
-    </p>
+        <div className="prose-width">
+          <p>
+            Because we have plenty of stuff and not so much an abundance of space, we've decided against using a traditional wedding registry. If you would like
+            to give us a gift, we would be delighted by something thoughtful and handcrafted.
+            <br />
+            …Or perhaps you'd like to help us put a little aside for the
+            adventures and plans ahead of us?
+          </p>
 
-    <p>
-      Some ideas that would be especially useful or meaningful to us include:
-    </p>
+          <p>
+            If you would prefer to give a cash-value gift, you can send it through{" "}
+            <a
+              href="https://venmo.com/NorsteinDashiell"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Venmo
+            </a>{" "}
+            or{" "}
+            <a
+              href="https://paypal.me/NorsteinDashiell"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              PayPal
+            </a>
+            .
+          </p>
 
-    <ul>
-      {siteContent.giftPolicy.preferredCategories.map((category) => (
-        <li key={category}>{category}</li>
-      ))}
-    </ul>
+          <p>
+            Some ideas that would be especially useful or meaningful to us include:
+          </p>
 
-    <p>
-      We would prefer not to receive:
-    </p>
+          <ul>
+            {siteContent.giftPolicy.preferredCategories.map((category) => (
+              <li key={category}>{category}</li>
+            ))}
+          </ul>
 
-    <ul>
-      {siteContent.giftPolicy.nonPreferredCategories.map((category) => (
-        <li key={category}>{category}</li>
-      ))}
-    </ul>
+          <p>
+            We would prefer not to receive:
+          </p>
 
-    <p>
-      Of course, the greatest gift we could hope to receive is your company on our special day.
-      <br />
-      Hope to see you there!
-    </p>
-  </div>
+          <ul>
+            {siteContent.giftPolicy.nonPreferredCategories.map((category) => (
+              <li key={category}>{category}</li>
+            ))}
+          </ul>
 
-</ContentSection>
+          <p>
+            Of course, the greatest gift we could hope to receive is your company on our special day.
+            <br />
+            Hope to see you there!
+          </p>
+        </div>
+
+      </ContentSection>
 
       <BackToTop />
     </PageContainer>
