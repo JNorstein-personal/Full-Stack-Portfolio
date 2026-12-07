@@ -1,7 +1,3 @@
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
-
 const {
   PROJECT_PUBLIC_ORIGIN,
   PROJECT_RSVP_FROM_EMAIL,
@@ -14,13 +10,6 @@ const {
 
 const PRODUCTION_SMOKE_ACK =
   "RUN_READ_ONLY_PRODUCTION_SMOKE";
-
-function defaultWriterLockFile() {
-  return path.join(
-    os.tmpdir(),
-    "norstein-dashiell-wedding-rsvp-writer.lock",
-  );
-}
 
 function assertProductionRuntimeEnvironment(
   environment,
@@ -118,98 +107,8 @@ function validateProductionSmokeInvocation({
   });
 }
 
-async function acquireProductionWriterLock({
-  lockFile,
-  pid = process.pid,
-} = {}) {
-  const resolved =
-    path.resolve(
-      lockFile ||
-        defaultWriterLockFile(),
-    );
-
-  await fs.mkdir(
-    path.dirname(resolved),
-    {
-      recursive: true,
-    },
-  );
-
-  let handle;
-
-  try {
-    handle =
-      await fs.open(
-        resolved,
-        "wx",
-        0o600,
-      );
-
-    await handle.writeFile(
-      `${JSON.stringify({
-        pid,
-        createdAt:
-          new Date().toISOString(),
-      })}\n`,
-      "utf8",
-    );
-  } catch (error) {
-    if (handle) {
-      await handle.close().catch(
-        () => {},
-      );
-    }
-
-    if (
-      error &&
-      error.code === "EEXIST"
-    ) {
-      throw new Error(
-        "Production RSVP writer lock is already held or requires operator recovery.",
-      );
-    }
-
-    throw new Error(
-      "Production RSVP writer lock could not be acquired.",
-    );
-  }
-
-  let released = false;
-
-  return Object.freeze({
-    path: resolved,
-
-    async release() {
-      if (released) {
-        return;
-      }
-
-      released = true;
-
-      await handle.close();
-
-      try {
-        await fs.unlink(
-          resolved,
-        );
-      } catch (error) {
-        if (
-          !error ||
-          error.code !== "ENOENT"
-        ) {
-          throw new Error(
-            "Production RSVP writer lock could not be released cleanly.",
-          );
-        }
-      }
-    },
-  });
-}
-
 module.exports = {
   PRODUCTION_SMOKE_ACK,
-  acquireProductionWriterLock,
   assertProductionRuntimeEnvironment,
-  defaultWriterLockFile,
   validateProductionSmokeInvocation,
 };

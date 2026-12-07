@@ -10,15 +10,12 @@ const {
   createConfiguredEmailTransport,
 } = require("./services/resendEmailTransport");
 const {
-  acquireProductionWriterLock,
   assertProductionRuntimeEnvironment,
 } = require("./services/productionRuntime");
 
 async function main() {
   const environment =
     loadEnvironment();
-
-  let writerLock;
 
   if (
     environment.NODE_ENV ===
@@ -27,13 +24,6 @@ async function main() {
     assertProductionRuntimeEnvironment(
       environment,
     );
-
-    writerLock =
-      await acquireProductionWriterLock({
-        lockFile:
-          environment
-            .RSVP_SINGLE_WRITER_LOCK_FILE,
-      });
   }
 
   try {
@@ -73,10 +63,6 @@ async function main() {
           );
         },
       );
-
-      if (writerLock) {
-        await writerLock.release();
-      }
     }
 
     process.once(
@@ -98,24 +84,7 @@ async function main() {
           );
       },
     );
-
-    server.once(
-      "error",
-      async () => {
-        if (writerLock) {
-          await writerLock
-            .release()
-            .catch(() => {});
-        }
-      },
-    );
   } catch (error) {
-    if (writerLock) {
-      await writerLock
-        .release()
-        .catch(() => {});
-    }
-
     throw error;
   }
 }

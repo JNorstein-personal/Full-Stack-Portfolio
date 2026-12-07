@@ -182,9 +182,6 @@ const environmentSchema = z
     RSVP_WRITER_INSTANCE_COUNT:
       writerInstanceCountSchema,
 
-    RSVP_SINGLE_WRITER_LOCK_FILE:
-      optionalString,
-
     SMS_PROVIDER: optionalString,
 
     RSVP_SMS_ENABLED: booleanSchema,

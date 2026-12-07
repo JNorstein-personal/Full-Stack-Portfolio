@@ -165,7 +165,7 @@ Unknown `/wedding/*` destinations remain inside the wedding application and rend
 ### Production Infrastructure
 
 * Ubuntu Server
-* `systemd` service management
+* `systemd` service management with kernel-managed single-writer `flock`
 * Self-hosted production client
 * Reverse-proxy / Cloudflare Tunnel routing
 * HTTPS
@@ -202,6 +202,10 @@ norstein-dashiell-wedding-site/
 │   │   ├── services/
 │   │   └── validation/
 │   └── tests/
+│
+├── deploy/
+│   └── systemd/
+│       └── wedding-rsvp.service
 │
 ├── docs/
 ├── .gitignore
@@ -540,11 +544,12 @@ RSVP_FROM_NAME
 RSVP_FROM_EMAIL
 RSVP_REPLY_TO_EMAIL
 RSVP_WRITER_INSTANCE_COUNT
-RSVP_SINGLE_WRITER_LOCK_FILE
 RSVP_SMS_ENABLED
 ALLOWED_ORIGIN
 TRUST_PROXY
 ```
+
+`RSVP_WRITER_INSTANCE_COUNT=1` remains the application-level production invariant for the Google Sheets persistence adapter. Same-host runtime exclusivity is enforced by the source-controlled production `systemd` unit with a nonblocking kernel-managed `flock` under `/run/wedding-rsvp/`, rather than by an application-managed persistent lock file.
 
 Tracked `.env.example` files document configuration names without containing live values.
 
@@ -618,6 +623,8 @@ staged backend + frontend copies
         ↓
 guarded cutover
         ↓
+source-controlled systemd unit install / verification
+        ↓
 systemd health verification
         ↓
 local + public route/API smoke checks
@@ -627,9 +634,9 @@ rollback retained until stabilization
 
 Windows `node_modules` directories are never transferred to Ubuntu.
 
-The production backend runs under the dedicated `wedding-rsvp.service` systemd service and binds to the protected local backend listener. Public traffic reaches the wedding application through the configured production reverse-proxy/tunnel path.
+The production backend runs under the dedicated `wedding-rsvp.service` systemd service and binds to the protected local backend listener. The canonical unit is source-controlled at `deploy/systemd/wedding-rsvp.service`. Before launching Node, the service acquires a nonblocking kernel-managed `flock` under `/run/wedding-rsvp/` so only one local mutation-capable writer can run at a time; the kernel releases that lock automatically if the process exits or is terminated abnormally. Public traffic reaches the wedding application through the configured production reverse-proxy/tunnel path.
 
-The deployment procedure preserves protected environment configuration outside the deployed source tree.
+The deployment procedure preserves protected environment configuration outside the deployed source tree. The live production unit is installed from the tracked canonical service definition rather than maintained only as unversioned `/etc` state.
 
 ## Production Verification
 

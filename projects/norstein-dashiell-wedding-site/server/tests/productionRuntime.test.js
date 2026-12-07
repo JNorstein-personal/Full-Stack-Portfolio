@@ -1,15 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
 
 const {
   parseEnvironment,
 } = require("../src/config/env");
 const {
   PRODUCTION_SMOKE_ACK,
-  acquireProductionWriterLock,
   assertProductionRuntimeEnvironment,
   validateProductionSmokeInvocation,
 } = require("../src/services/productionRuntime");
@@ -105,58 +101,5 @@ test(
         }),
       /acknowledgement/,
     );
-  },
-);
-
-test(
-  "production writer lock excludes a second local writer until released",
-  async () => {
-    const directory =
-      await fs.mkdtemp(
-        path.join(
-          os.tmpdir(),
-          "wedding-writer-lock-",
-        ),
-      );
-    const lockFile =
-      path.join(
-        directory,
-        "writer.lock",
-      );
-
-    try {
-      const first =
-        await acquireProductionWriterLock({
-          lockFile,
-          pid: 111,
-        });
-
-      await assert.rejects(
-        () =>
-          acquireProductionWriterLock({
-            lockFile,
-            pid: 222,
-          }),
-        /already held/,
-      );
-
-      await first.release();
-
-      const second =
-        await acquireProductionWriterLock({
-          lockFile,
-          pid: 222,
-        });
-
-      await second.release();
-    } finally {
-      await fs.rm(
-        directory,
-        {
-          recursive: true,
-          force: true,
-        },
-      );
-    }
   },
 );

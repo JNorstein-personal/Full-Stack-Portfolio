@@ -21,7 +21,6 @@ const {
   "../src/services/storage/googleSheetsStoreSetup"
 );
 const {
-  acquireProductionWriterLock,
   assertProductionRuntimeEnvironment,
 } = require(
   "../src/services/productionRuntime"
@@ -56,15 +55,6 @@ async function main() {
   createConfiguredEmailTransport({
     environment,
   });
-
-  const writerLock =
-    await acquireProductionWriterLock({
-      lockFile:
-        environment
-          .RSVP_SINGLE_WRITER_LOCK_FILE,
-    });
-
-  await writerLock.release();
 
   console.log(
     "Production RSVP runtime readiness: PASS",
