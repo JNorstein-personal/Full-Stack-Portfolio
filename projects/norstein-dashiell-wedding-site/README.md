@@ -644,7 +644,7 @@ The final launch and subsequent production checkpoints have verified:
 
 * Client ESLint — PASS
 * Client tests — **40/40 PASS**
-* Server tests — **332/332 PASS** at the current verified server-test baseline
+* Server tests — **331/331 PASS** at the current verified server-test baseline
 * Vite production build — PASS
 * Backend JavaScript syntax checks — PASS
 * Required analytics/privacy release files — PASS
