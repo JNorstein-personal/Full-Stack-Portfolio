@@ -1,0 +1,11 @@
+# ============================================================
+# Full-Stack Portfolio
+# Repository-wide local exclusions
+# ============================================================
+
+# Local project planning and internal implementation documents
+projects/homelab-infrastructure/Homelab Optimization Project Handoff December 9, 2026.docx
+projects/homelab-infrastructure/Loreweaver Homelab Platform Readiness and Optimization Plan.docx
+projects/lor-e/Lor-E Animation Direction.docx
+projects/loreweaver-creations-site/Loreweaver Creations Platform and Lor-E Dev and Deployment Master Planning Document.docx
+projects/tdash-edits-website-migration/TDash Edits Freelance Editing Website Rebuild Domain & Email Migration.docx

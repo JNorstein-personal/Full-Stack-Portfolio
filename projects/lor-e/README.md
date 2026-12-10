@@ -1,597 +1,142 @@
-# Lor-E — Self-Hosted, RAG-Enabled Personal AI Assistant
+# Lor-E — Permission-Aware Knowledge and AI Orchestration System
 
-Lor-E is a self-hosted, single-user personal AI assistant and knowledge-orchestration system designed to provide persistent, project-aware support across ongoing software, infrastructure, research, business, creative, and planning work.
+Lor-E is a planned self-hosted, retrieval-augmented knowledge and AI orchestration system within the Loreweaver Creations platform. It is designed to support project-aware assistance, research, document retrieval, knowledge curation and discovery while respecting the information and capabilities available to each authenticated user.
 
-Rather than functioning as a direct user-to-LLM interface, Lor-E is intended to act as an intermediary between the user, locally maintained knowledge, deterministic software, local language models, current external information, and optional external AI services.
+Rather than building a foundation model or another unrestricted chatbot, Lor-E integrates structured information, deterministic application logic, retrieval, appropriately scaled language models and approved external resources through a policy-controlled orchestration layer.
 
-The project combines retrieval-augmented generation (RAG), persistent project knowledge, conversational memory, structured user information, local language-model inference, resource-aware request routing, and a state-driven animated conversational interface.
+Lor-E is not an acronym. The name derives from Loreweaver, with an additional E establishing its character identity.
 
-Lor-E is not an acronym. The name is derived from the opening portion of “Loreweaver,” with an additional “E” added for novelty and character identity.
+**Status:** Architecture and pre-implementation planning. The comprehensive development and deployment master plan supersedes the original single-user academic design where its scope conflicts with the expanded platform requirements. Production inference, the Internal Lor-E Production Alpha, and public/collaborator releases have not been established by the current documentation.
 
-## Project Purpose
+## Product Scope
 
-General-purpose conversational AI systems are capable of handling a wide range of requests, but they do not inherently maintain complete, persistent awareness of an individual user's projects, documents, prior decisions, preferences, configuration files, research, or other working context.
+One shared Lor-E core is intended to serve three distinct authorization surfaces rather than three independently developed assistants.
 
-As a result, useful information may become fragmented across:
+| Surface | Intended role | Access boundary |
+| --- | --- | --- |
+| Internal Lor-E | Project assistance, coding, document retrieval, research, project history, archive/wiki curation and knowledge proposals | Authorized internal repositories and capabilities; human approval by default for generated knowledge promotion |
+| Public Lor-E | Public website navigation, media recommendations, reviews, wiki questions, articles, podcast and related-work discovery | Approved public corpus; bounded external context when warranted by policy |
+| Collaborator Lor-E | Project-specific assistance for authorized authors and other collaborators | Explicit project scope, approved workflow information and limited capabilities; requirements derived from the closed external-author pilot |
 
-* project files;
-* documentation;
-* source code;
-* notes;
-* previous conversations;
-* business materials;
-* configuration records;
-* research sources;
-* web resources;
-* external applications and services.
+Internal Lor-E remains the first production assistant target. Public Lor-E depends on the curated public platform and successful internal evaluation; Collaborator Lor-E additionally depends on real publishing-pilot requirements. Shared software does not imply shared information access or promotion authority.
 
-Lor-E is intended to provide a persistent intermediary between the user and these information sources.
-
-Its purpose is not to build a new foundation language model or to replace large external language models in every circumstance. Instead, Lor-E is designed to determine what kind of processing a request actually requires and to use appropriately scaled resources whenever possible.
-
-## Core Design Principle: Computational Proportionality
-
-A central architectural principle of Lor-E is computational proportionality:
-
-A task should use no more computational capability than is reasonably necessary to complete it satisfactorily.
-
-Rather than automatically routing every request to the largest or most capable available language model, Lor-E is intended to evaluate whether a request can first be satisfied through a less resource-intensive processing pathway.
-
-A conceptual escalation hierarchy is:
-
-1. Cached information
-2. Structured project or application data
-3. Direct or semantic retrieval
-4. Deterministic application logic
-5. An appropriately sized local language model
-6. Internet or API retrieval
-7. A more capable external language model when the task genuinely warrants it
-
-The hierarchy is an architectural principle rather than an inflexible decision tree. Some requests may require multiple processing methods.
-
-The goal is to make powerful computational resources selective rather than automatic.
-
-## Resource Awareness and Sustainability
-
-Resource conservation is an explicit engineering and ethical objective of the project.
-
-Lor-E is not based on the assumption that local AI is environmentally neutral or inherently more sustainable than cloud AI. Local inference still consumes electricity, computing hardware has embodied environmental costs, and externally hosted AI services remain appropriate for some tasks.
-
-Instead, the project investigates whether software architecture can reduce avoidable computational work by matching tasks to appropriately scaled processing methods.
-
-This includes:
-
-* avoiding unnecessary external LLM invocations;
-* retrieving only relevant project information rather than repeatedly processing entire document collections;
-* reusing valid cached information where appropriate;
-* using deterministic application logic when language-model inference is unnecessary;
-* using smaller local models when they are sufficient;
-* escalating to more computationally intensive systems only when additional capability is justified;
-* reusing existing computing hardware rather than making specialized new AI hardware a baseline requirement.
-
-The defensible sustainability objective is therefore not that every Lor-E interaction will consume fewer resources than an equivalent cloud interaction.
-
-Instead:
-
-Lor-E is designed to reduce avoidable computation and unnecessary external inference where local retrieval or appropriately scaled local processing is sufficient.
-
-## High-Level Architecture
-
-Lor-E is envisioned as a collection of cooperating software components rather than as a single chatbot process.
-
-Conceptually:
+## Architecture
 
 ```text
-User
-│
-▼
-Web-Based User Interface
-│
-├── Animated Lor-E Avatar
-│
-▼
-Assistant Orchestration Layer
-│
-├── Cache / Structured Data
-├── RAG / Semantic Retrieval
-├── Persistent Memory
-├── Request Routing
-└── Deterministic Application Logic
-│
-▼
-Local Language Model
-│
-▼
-Optional External Resources
-├── Web / APIs
-└── External LLM Services
-│
-▼
-Generated or Retrieved Response
+Internal / Public / Collaborator interfaces
+                    |
+        Authentication and policy context
+                    |
+       Application-owned orchestration layer
+        |           |             |
+   Structured    Permission-    Evidence and
+   queries /     aware search   provenance
+   cache         and retrieval  processing
+        |           |             |
+        +-----------+-------------+
+                    |
+         Replaceable processing boundary
+        |           |             |
+ Deterministic   Future local   Approved external
+ logic / mocks   model runtime  APIs / AI services
+                    |
+      Source-visible response or knowledge proposal
 ```
 
-The orchestration layer is responsible for determining which combination of knowledge sources, tools, models, and processing pathways is appropriate for a request.
+The application owns authorization, resource selection and evidence rules rather than delegating unrestricted control to a probabilistic language model. The model-runtime boundary permits deterministic substitutes during development and later integration with a dedicated compute node or an approved external provider.
 
-## Retrieval-Augmented Generation
+Lor-E shares the platform's canonical entity identifiers, repository classifications, identity model, service contracts and provenance infrastructure. Shared canonical identity does not imply that all related records are visible to every user.
 
-RAG is one of Lor-E's central technical features.
+## Retrieval-Augmented Generation and Persistent Context
 
-Project documents can be ingested, divided into useful passages, converted into embeddings, and stored for semantic retrieval.
+The retrieval architecture is intended to support structured database queries, full-text search, vector/semantic search, hybrid retrieval, source-code search, document search and approved external research. Retrieval must enforce authorization before information reaches the model; filtering a response after unauthorized information has already been retrieved is not an acceptable access-control mechanism.
 
-A representative pipeline is:
+A representative document pipeline extracts content and metadata, divides approved resources into retrievable passages, records source identity and provenance, and generates embeddings where appropriate. Queries select eligible resources and retrieval methods before passing relevant material through the processing boundary.
 
-```text
-Document
-  ↓
-Text Extraction
-  ↓
-Chunking
-  ↓
-Embedding Generation
-  ↓
-Vector Storage
-```
+Persistent information is deliberately separated:
 
-For an applicable user request:
+- Canonical project and public knowledge, with immutable identifiers where appropriate.
+- Protected creative, operational, technical, contractual and personnel records within distinct trust zones.
+- Structured user/project memory and conversation history with scope, retention and promotion status.
+- Cached and derived information with appropriate freshness and invalidation rules.
 
-```text
-Question
-  ↓
-Question Embedding
-  ↓
-Semantic Similarity Search
-  ↓
-Relevant Project Passages
-  ↓
-Prompt + Retrieved Context
-  ↓
-Local LLM
-  ↓
-Source-Grounded Response
-```
+Source-code repositories remain under their development-system boundaries. Approved documents may be indexed without making Lor-E the owner of those source repositories. Historical archives are not indiscriminately ingested or promoted into active knowledge.
 
-Where practical, Lor-E should identify the document, relevant section, and project location used to support an answer.
+## Knowledge Governance, Evidence and Provenance
 
-RAG also serves a resource-management function. Rather than repeatedly submitting large collections of source material to a language model, Lor-E can retrieve only the passages likely to be relevant to the current request.
+Retrievable information is not automatically authoritative. The proposed governance lifecycle distinguishes observed/retrieved, proposed/inferred, validated, approved canonical and superseded/retired information.
 
-## Persistent Knowledge and Memory
+Generated classifications, relationships, summaries and decisions remain proposals by default. Internal and collaborator workflows require human approval for canonical promotion unless an authorized policy explicitly permits automatic promotion for a particular operation or field.
 
-Lor-E distinguishes among several kinds of persistent information.
+The evidence subsystem replaces an inflexible fixed-source-count rule with claim-specific requirements. Source authority, independence, directness, recency, corroboration, contradictions and scope can be retained as structured evidence metadata. Application logic evaluates whether the relevant policy has been satisfied; language models may help identify claims, summarize evidence and explain disagreement.
 
-### Project Knowledge
+External research is policy-controlled, source-visible and non-canonical by default. For example, Public Lor-E may consult external context to interpret a reader's interests when some titles are absent from the Loreweaver corpus, without automatically treating those sources as approved Loreweaver content. Subjective editorial judgments remain attributable rather than being represented as objectively verified facts.
 
-Information derived from project source material, such as:
+## Computational Proportionality
 
-* specifications;
-* design decisions;
-* documentation;
-* source code;
-* research;
-* business materials;
-* configuration information.
+A task should use no more computational capability than reasonably necessary to complete it satisfactorily. The orchestrator chooses among direct structured retrieval, valid cached data, deterministic logic, semantic retrieval, model inference and authorized external resources according to request needs and policy.
 
-This information is primarily handled through the retrieval system.
+Resource awareness is an engineering and sustainability objective, not a claim that self-hosted AI is inherently environmentally neutral. The project seeks to avoid unnecessary inference, repeated processing of large corpora and unjustified model escalation. Evaluation should consider latency, resource consumption, retrieval accuracy, source quality, and the impact of inference on other services.
 
-### Structured Persistent Memory
+## State-Driven Conversational Interface
 
-Durable information that may not originate directly from a document, including:
+Lor-E's planned interface uses an animated mascot as functional feedback, not merely decoration. The Avatar Animation and State Language Specification defines a miniature physical stage consisting of a stylized web, an open hardcover book and a friendly cartoon spider loosely inspired by a regal jumping spider.
 
-* preferences;
-* project names;
-* recurring workflows;
-* system configuration;
-* explicitly recorded decisions;
-* other persistent metadata.
+The opening sequence establishes the web and book before Lor-E enters. Subsequent animation uses page turning, movement, silk and physical interactions to communicate operational and conversational states, including:
 
-### Conversation Memory
+- idle, wake/reopen, acknowledgement, cached lookup, retrieval and processing;
+- external research, waiting, external-resource failure and local fallback;
+- evidence evaluation, knowledge proposals and canonical approval;
+- clarification, response readiness and presentation;
+- recoverable errors, permission boundaries, ingestion, curation, recommendations and navigation.
 
-Information used to maintain continuity between interactions, including:
+The dormant/collapse sequence closes the book around Lor-E; reopening returns her to the working environment. Full session closure is a separate state. The web and spider maintain fixed relative scale, while the book may vary slightly for expressive physical movement.
 
-* recent conversation history;
-* conversation summaries;
-* current context;
-* active project.
+Animations must be driven by meaningful application states, support reduced-motion and accessible non-animation feedback, and avoid suggesting that an operation has succeeded or is occurring when it has not. The specification establishes intended behavior; completed animation assets or runtime integration are not claimed.
 
-### Cached Results
+## Technology Direction
 
-Reusable information may include:
+The following are preferred candidates to validate, not a finalized or already deployed Lor-E stack.
 
-* recently retrieved project passages;
-* deterministic results;
-* repeated answers;
-* derived summaries;
-* unchanged external information.
+| Layer | Proposed baseline |
+| --- | --- |
+| Web interface | React, TypeScript |
+| Application services | Node.js, TypeScript |
+| Relational persistence | PostgreSQL |
+| Vector retrieval | pgvector where appropriate |
+| Future local inference | llama.cpp and measured candidate models |
+| Deployment | Ubuntu, Docker / Docker Compose; authenticated compute-service integration |
 
-Caching must be handled conservatively so that stale information is not incorrectly presented as current.
+The optimized Loreweaver Homelab is intended for conventional platform services and development foundations. It is not the required long-term host for substantial model inference. Candidate-runtime benchmarking establishes feasibility, not production capability.
 
-## Project-Oriented Knowledge Organization
+Dedicated inference hardware and storage remain later procurement decisions based on model requirements, memory, bandwidth, latency, concurrency, isolation, power, recovery and cost. A general-purpose Homelab RAM upgrade does not satisfy that compute gate by itself.
 
-Lor-E is designed to distinguish knowledge belonging to different project contexts.
+## Development Roadmap and Current Phase
 
-Examples may include:
+The governing master plan establishes a shared foundation before branching into the public platform and Lor-E workstreams. The present project is at the governance/architecture transition (Phase 0 preparation), with no documented completion of the subsequent implementation gates.
 
-```text
-Projects
-├── Loreweaver Creations
-├── H/exicon
-├── Norstein-Dashiell Wedding Website
-├── Server Infrastructure
-└── General Knowledge
-```
+1. Establish governance, canonical information architecture, repository classifications, identity/capability policy and validated technology choices.
+2. Establish shared infrastructure and design inheritance, then build an authenticated core vertical slice with protected ingestion, retrieval, provenance, persistence and a replaceable processing interface.
+3. Implement the evidence and provenance engine and validate Lor-E-specific foundations: runtime abstraction, conversation/proposal schemas, interface shell, animation/state integration, authorized service contracts and deterministic test pathways.
+4. Defer substantial production inference until the dedicated-compute readiness gate is satisfied. Non-inference platform work may proceed without waiting for that hardware.
+5. Build and evaluate Internal Lor-E Production Alpha, followed by Public Lor-E Beta when the curated public corpus and security boundaries are ready.
+6. Develop Collaborator Lor-E when the shared core is mature and the external-author pilot establishes actual collaborator requirements.
 
-Each project may maintain its own:
+Phase numbers in the master plan identify bodies of work; its final Immediate Execution Sequence governs practical chronology. Architectural readiness, mocks and preliminary inference experiments must not be described as production-alpha completion.
 
-* source documents;
-* indexed embeddings;
-* structured metadata;
-* project-specific memory;
-* conversation history;
-* optional external references.
+## Verification and Portfolio Focus
 
-Project isolation is intended to reduce irrelevant retrieval and prevent unrelated information from contaminating responses.
+Planned evaluation covers authorization and negative access tests, retrieval relevance, provenance visibility, knowledge promotion, cache freshness, model/runtime substitution, routing correctness, resource measurements, accessible state feedback, service isolation, failure handling, persistence, restoration and operational impact on other workloads.
 
-## Local Language Model Layer
+The project demonstrates requirements engineering, modular full-stack design, information architecture, retrieval-augmented generation, semantic search, AI governance, resource-aware orchestration, privacy-conscious design, human-computer interaction and deployment planning. Its technical contribution is the original integration architecture rather than authorship of the underlying foundation models.
 
-Lor-E will not train a new foundation model.
+## Governing Documentation
 
-Instead, an existing compatible open-weight model will provide local natural-language inference.
+- Loreweaver Creations Platform and Lor-E Comprehensive Development & Deployment Master Plan — production scope, shared architecture and implementation sequence.
+- Lor-E Avatar Animation and State Language Specification — visual state language and interface behavior.
+- Loreweaver Homelab Platform Readiness and Optimization Plan — infrastructure and operational baseline.
+- Original CSCI 4005 project materials — historical requirements and design inheritance where consistent with the master plan.
 
-Potential model families may include:
+## Development and AI Assistance
 
-* Llama-family models;
-* Gemma-family models;
-* other locally executable models appropriate to available hardware.
-
-The architecture is intended to abstract the model provider so that Lor-E is not permanently dependent upon one model.
-
-Model selection should consider:
-
-* task complexity;
-* required response quality;
-* latency;
-* available memory;
-* computational demand;
-* whether a smaller model can adequately complete the request.
-
-The largest available model should not automatically be preferred.
-
-## Internet Retrieval and External AI
-
-Internet retrieval and external language-model integration are separate concerns.
-
-Where current external information is required, Lor-E may eventually retrieve information from:
-
-* web searches;
-* specific webpages;
-* public documentation;
-* external APIs.
-
-Internet retrieval should not automatically imply use of an external language model.
-
-Where practical, current external information may be retrieved and supplied to the local system for processing.
-
-External LLM use is intended to be treated as selective escalation, not as the default final step of every interaction.
-
-External models may eventually be appropriate for requests requiring capabilities such as:
-
-* advanced reasoning;
-* unusually large context windows;
-* specialized multimodal processing;
-* particularly difficult programming or analytical work.
-
-Where external processing is used, Lor-E should transmit only the information reasonably necessary for the requested task.
-
-## Privacy and Security Principles
-
-Because Lor-E may have access to personal and project information, privacy is a core architectural concern.
-
-Design goals include:
-
-* self-hosted single-user operation;
-* local storage of project information by default;
-* authenticated access;
-* encrypted remote connections;
-* appropriate filesystem permissions;
-* separation of secrets and API credentials;
-* controlled access to private project material;
-* minimization of unnecessary external transmission;
-* explicit or policy-controlled external-service use;
-* logging practices that avoid unnecessarily retaining sensitive prompts or content.
-
-A governing principle is:
-
-Local information should not be transmitted to an external language model unless the request requires it or an established routing policy explicitly permits it.
-
-When external transmission is appropriate, only the information reasonably necessary to complete the task should be supplied.
-
-## Lor-E Conversational Interface
-
-Lor-E is planned as a browser-accessible application so that the assistant can remain hosted on the existing server while being accessed from multiple personal devices.
-
-The interface is intended to support:
-
-* conversational prompts and responses;
-* project selection;
-* retrieved-source citations;
-* conversation management;
-* visibility into processing state;
-* optional indication of whether a response came from retrieval, local inference, Internet retrieval, or an external service.
-
-## Animated Lor-E Avatar
-
-Lor-E is also the name of the assistant's mascot: an animated cartoon spider associated with a hardcover book.
-
-The avatar is intended to serve a functional human-computer interaction role rather than being purely decorative.
-
-Application states may eventually be represented visually through animations such as:
-
-* idle / reading;
-* awaiting input;
-* cache retrieval;
-* searching local knowledge;
-* processing;
-* local inference;
-* Internet retrieval;
-* external-model escalation;
-* generating a response;
-* success;
-* insufficient information;
-* error;
-* sleeping or inactive.
-
-The concept draws limited inspiration from classic character-based desktop assistants in the use of animation to communicate application state, but Lor-E is not intended as a recreation of an existing assistant.
-
-## Proposed Technology Stack
-
-Technology choices remain subject to refinement during implementation.
-
-### Front End
-
-Candidate technologies include:
-
-* React
-* Vite
-* HTML
-* CSS
-* JavaScript or TypeScript
-
-### Backend
-
-Candidates include:
-
-* Python with FastAPI
-* C# with ASP.NET Core
-
-Python provides a mature ecosystem for AI, embedding, vector-search, and RAG development, while C# aligns with existing software-development experience.
-
-### Local Model Runtime
-
-Potential runtimes include:
-
-* Ollama
-* llama.cpp
-
-### Data Storage
-
-Potential technologies include:
-
-* SQLite for structured application data;
-* a vector database or vector-search extension for embeddings.
-
-Possible vector-storage technologies include:
-
-* Chroma
-* Qdrant
-* FAISS
-* pgvector
-
-For the initial single-user implementation, simplicity is favored over enterprise-scale infrastructure.
-
-### Deployment
-
-Docker and Docker Compose may be used to support deployment into the existing Ubuntu Server environment.
-
-## Existing Hardware Environment
-
-The project is intended to operate primarily on existing self-hosted infrastructure rather than requiring the purchase of a dedicated AI workstation.
-
-The current target environment includes approximately:
-
-* AMD Ryzen 5 7640HS processor
-* 32 GB DDR5 RAM
-* 512 GB internal SSD
-* 2 TB attached external storage
-* Ubuntu Server
-* Docker-based service environment
-
-CPU inference is the baseline implementation target.
-
-A dedicated GPU is not required for the minimum viable product. GPU acceleration may be investigated later if testing demonstrates that it provides sufficient practical value.
-
-The project deliberately avoids treating specialized new AI hardware as a prerequisite.
-
-## Minimum Viable Product
-
-The semester MVP is intended to demonstrate:
-
-1. A functioning browser-based chat interface
-2. A locally executable language model
-3. Support for at least one document format
-4. Document ingestion
-5. Embedding generation
-6. Semantic retrieval
-7. RAG-generated responses
-8. Project-based document organization
-9. Conversation persistence
-10. Basic persistent memory
-11. Source identification
-12. A basic animated Lor-E avatar
-13. Multiple operational avatar states
-14. Basic request-routing logic distinguishing retrieval from local LLM inference
-15. Basic logging of the processing pathway used
-
-The MVP does not require a fully autonomous multi-model agent.
-
-A successful initial implementation should demonstrate that Lor-E can act as an intelligent intermediary instead of merely forwarding every user request directly to a language model.
-
-## Resource and Routing Telemetry
-
-Lightweight telemetry may be used to evaluate the resource-aware architecture.
-
-Potential measurements include:
-
-* processing pathway selected;
-* model used;
-* response-generation time;
-* cache hits;
-* local-model invocations;
-* external-model invocations;
-* approximate CPU or memory utilization;
-* approximate energy use where practical.
-
-The purpose is comparative evaluation rather than laboratory-grade environmental accounting.
-
-A useful evaluation question is:
-
-How many representative project-management requests can be satisfactorily completed without invoking an external language model?
-
-## Development Methodology
-
-Lor-E is intended to use an iterative or incremental software-development process.
-
-Representative development iterations include:
-
-1. Application skeleton and local inference
-2. Document ingestion and embeddings
-3. RAG implementation
-4. Persistence and project organization
-5. Resource-aware request routing
-6. Avatar and UI state integration
-7. Testing, optimization, sustainability evaluation, and documentation
-
-Each iteration should produce a functional increment of the system.
-
-## Testing Priorities
-
-Testing is expected to include:
-
-* unit testing;
-* integration testing;
-* retrieval-quality testing;
-* hallucination and insufficient-information testing;
-* routing behavior;
-* performance;
-* resource utilization;
-* cache behavior;
-* external-inference avoidance;
-* user acceptance testing.
-
-Routing tests should deliberately include requests requiring different levels of computational capability so that the system's escalation behavior can be evaluated.
-
-## Success Criteria
-
-The prototype will be considered successful when it can demonstrate that:
-
-* Lor-E executes locally;
-* project documents can be ingested;
-* semantically relevant information can be retrieved;
-* responses can be generated using retrieved sources;
-* supporting source documents can be identified;
-* application information persists between sessions;
-* avatar states correspond to application activity;
-* basic operation does not depend upon cloud inference;
-* retrieval-only requests can be distinguished from requests requiring local generation;
-* the system does not automatically route every request to the most computationally intensive available model;
-* sufficient routing telemetry exists to evaluate which categories of requests can be satisfactorily completed without external LLM escalation.
-
-## Future Development
-
-Potential future capabilities include:
-
-* Internet retrieval
-* External LLM integration
-* Automatic external-model escalation
-* Multiple local models
-* Dynamic model selection
-* Filesystem monitoring and automatic reindexing
-* Advanced caching
-* Response-cost estimation
-* Local energy-use measurement
-* Routing analytics
-* Voice input and output
-* Multimodal processing
-* More advanced avatar animation
-* Proactive notifications
-* External application integrations
-* Automated memory extraction
-
-Future resource-oriented research may include:
-
-* energy-aware routing;
-* model-specific efficiency measurements;
-* hardware-utilization monitoring;
-* improved embedding efficiency;
-* quantization comparisons;
-* workload-specific model selection;
-* renewable-energy-aware scheduling where applicable.
-
-These are future development opportunities rather than requirements of the initial MVP.
-
-## Potential Public-Facing Version
-
-The underlying architecture may eventually support a separate, restricted implementation of Lor-E for the Loreweaver Creations website.
-
-A public-facing version could share elements such as:
-
-* application architecture;
-* Lor-E's name and mascot;
-* interface concepts;
-* selected source code;
-* public knowledge retrieval.
-
-It would not share the private personal knowledge base, project memory, administrative information, or unrestricted tools of the personal version.
-
-Any public implementation would require substantially stricter access controls and information boundaries.
-
-## Project Status
-
-Active development / academic software-engineering project
-
-Current work focuses on requirements, system architecture, technology selection, resource-routing design, and preparation for implementation on the existing Ubuntu Server environment.
-
-## Portfolio Focus
-
-Lor-E is intended to demonstrate practical work across:
-
-* full-stack application architecture;
-* retrieval-augmented generation;
-* semantic search;
-* local language-model integration;
-* persistent knowledge and memory;
-* AI orchestration;
-* privacy-conscious software design;
-* resource-aware computing;
-* self-hosted deployment;
-* human-computer interaction;
-* state-driven UI design;
-* systems integration;
-* software testing and evaluation.
-
-The project's technical contribution lies in integrating existing AI technologies into an original software architecture rather than attempting to create a new foundation model.
-
-## Development and AI-Assistance Disclosure
-
-AI-assisted tools may be used during planning, research, architecture exploration, debugging, documentation, code review, and other development activities.
-
-AI assistance is treated as a development tool rather than a substitute for technical ownership. Architecture, implementation, integration decisions, testing, validation, deployment, and final project behavior remain the responsibility of the project author.
-
-Third-party models, libraries, frameworks, services, and other dependencies will be identified where relevant.
-
-## Project Identity
-
-Lor-E is best understood not simply as a chatbot, but as a local-first personal knowledge and AI orchestration platform.
-
-Its purpose is to place a persistent, project-aware intermediary between the user and increasingly powerful computational resources: answering locally when retrieval or appropriately scaled local processing is sufficient, retrieving current external information when necessary, and escalating to more capable AI systems only when a task genuinely warrants their capabilities.
-
-
-
+Developed by Joshua Norstein. AI-assisted tools may support planning, research, architecture exploration, debugging, documentation and code review. Architecture, implementation, evaluation, integration and release decisions remain the responsibility of the project author. Third-party models, libraries and services are subject to their applicable licenses and policies.
